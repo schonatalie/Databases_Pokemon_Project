@@ -3,101 +3,86 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Types of {{ pokemon.name }}</title>
-
-    <style>
-        table, th, td {
-            border: 1px solid black;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 8px;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-    <h1>Types of #{{ pokemon.pokedexNumber }} {{ pokemon.name }}</h1>
+<header class="site-header">
+    <div class="container">
+        <h1>Types of #{{ pokemon.pokedexNumber }} {{ pokemon.name }}</h1>
+        <nav class="site-nav">
+            <a href="{{ url_for('pokemon') }}">Pokémon</a>
+            <a href="{{ url_for('types') }}">Types</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
 
     {% if message %}
-        <p>{{ message }}</p>
+        <p class="message">{{ message }}</p>
     {% endif %}
 
     <p>Click a type to see every Pokémon with that type.</p>
 
     <table>
-        <tr>
-            <th>Type</th>
-            <th>Color</th>
-            <th>Actions</th>
-        </tr>
-
-        {% for t in types %}
-        <tr>
-            <td>
-                <!--link to pokemon list w/ the specific type-->
-                <a href="{{ url_for('type_pokemon', type_name=t.typeName) }}">
-                    {{ t.typeName }}
-                </a>
-            </td>
-            <td>{{ t.color or "N/A" }}</td>
-            <td>
-                <form method="POST"
-                    action="{{ url_for(
-                        'delete_pokemon_type',
-                        number=pokemon.pokedexNumber,
-                        type_name=t.typeName
-                    ) }}"
-                    onsubmit="return confirm(
-                        'Remove this type from this Pokemon?'
-                    );">
-
-                    <button type="submit">Remove Type</button>
-
-                </form>
-            </td>
-        </tr>
-
-        {% else %}
-
-        <tr>
-            <td colspan="3">This Pokémon has no types yet.</td>
-        </tr>
-        {% endfor %}
-
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Color</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in types %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('type_pokemon', type_name=t.typeName) }}">
+                        {{ t.typeName }}
+                    </a>
+                </td>
+                <td>{{ t.color or "N/A" }}</td>
+                <td>
+                    <form method="POST"
+                          action="{{ url_for('delete_pokemon_type',
+                                             number=pokemon.pokedexNumber,
+                                             type_name=t.typeName) }}"
+                          onsubmit="return confirm('Remove this type from this Pokémon?');">
+                        <button type="submit" class="danger">Remove Type</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">This Pokémon has no types yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
 
     <h2>Add a Type to {{ pokemon.name }}</h2>
 
     {% if available %}
-   
     <form method="POST">
-
-        <label for="typeName">Type:</label><br>
-     
+        <label for="typeName">Type</label>
         <select id="typeName" name="typeName" required>
             <option value="">-- Choose a type --</option>
             {% for t in available %}
             <option value="{{ t.typeName }}">{{ t.typeName }}</option>
             {% endfor %}
         </select>
-
         <br><br>
-
         <button type="submit">Add Type</button>
-
     </form>
     {% else %}
         <p>{{ pokemon.name }} already has every type.</p>
     {% endif %}
 
-    <br>
+    <a class="back-link" href="{{ url_for('pokemon') }}">← Back to Pokémon Database</a>
 
-    <a href="{{ url_for('pokemon') }}">Back to Pokémon Database</a>
-    |
-    <a href="{{ url_for('types') }}">View all Types</a>
-
+</main>
 </body>
 </html>

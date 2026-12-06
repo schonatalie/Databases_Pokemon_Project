@@ -1,117 +1,84 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pokémon Database</title>
-
-    <style>
-        table, th, td {
-            border: 1px solid black;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 8px;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-    <h1>Pokémon Database</h1>
+<header class="site-header">
+    <div class="container">
+        <h1>Pokémon Database</h1>
+        <nav class="site-nav">
+            <a href="{{ url_for('pokemon') }}">Pokémon</a>
+            <a href="{{ url_for('types') }}">Types</a>
+        </nav>
+    </div>
+</header>
 
-    <!--link to Types page-->
-     <p><a href="{{ url_for('types') }}">View all Types</a></p>
+<main class="container">
 
     {% if message %}
-        <p>{{ message }}</p>
+        <p class="message">{{ message }}</p>
     {% endif %}
 
     <h2>Current Pokémon</h2>
-
-    <p>Click a Pokémon's name to see its types or add a type to it.</p>
+    <p>Click a Pokémon's name to see or edit its types.</p>
 
     <table>
-        <tr>
-            <th>Pokédex Number</th>
-            <th>Name</th>
-            <th>Evolution Stage</th>
-            <th>Type</th>
-            <th>Actions</th>
-        </tr>
-
-        {% for p in pokemon %}
-        <tr>
-        <!--name is the link to types page-->
-            <td>{{ p.pokedexNumber }}</td>
-             <td>
-                <a href="{{ url_for(
-                    'pokemon_types',
-                    number=p.pokedexNumber
-                ) }}">{{ p.name }}</a>
-            <td>{{ p.evolutionStage or "N/A" }}</td>
-            <td>{{ p.pokemonType or "N/A" }}</td>
-
-            <td>
-                <a href="{{ url_for(
-                    'edit_pokemon',
-                    number=p.pokedexNumber
-                ) }}">Edit</a>
-
-                <form method="POST"
-                      action="{{ url_for(
-                          'delete_pokemon',
-                          number=p.pokedexNumber
-                      ) }}"
-                      style="display:inline;"
-                      onsubmit="return confirm(
-                          'Are you sure you want to delete this Pokémon?'
-                      );">
-
-                    <button type="submit">Delete</button>
-                </form>
-            </td>
-        </tr>
-        {% endfor %}
-
+        <thead>
+            <tr>
+                <th>Dex #</th>
+                <th>Name</th>
+                <th>Evolution Stage</th>
+                <th>Type</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in pokemon %}
+            <tr>
+                <td>{{ p.pokedexNumber }}</td>
+                <td>
+                    <a href="{{ url_for('pokemon_types', number=p.pokedexNumber) }}">
+                        {{ p.name }}
+                    </a>
+                </td>
+                <td>{{ p.evolutionStage or "N/A" }}</td>
+                <td>{{ p.pokemonType or "N/A" }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('edit_pokemon', number=p.pokedexNumber) }}">Edit</a>
+                    <form method="POST"
+                          action="{{ url_for('delete_pokemon', number=p.pokedexNumber) }}"
+                          onsubmit="return confirm('Are you sure you want to delete this Pokémon?');">
+                        <button type="submit" class="danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
 
     <h2>Add a Pokémon</h2>
 
     <form method="POST" action="/">
+        <label for="number">Pokédex Number</label>
+        <input type="number" id="number" name="number" min="1" max="1100" required>
 
-        <label for="number">Pokédex Number:</label><br>
-        <input type="number"
-               id="number"
-               name="number"
-               min="1"
-               max="1100"
-               required>
+        <label for="name">Pokémon Name</label>
+        <input type="text" id="name" name="name" maxlength="50" required>
 
-        <br><br>
-
-        <label for="name">Pokémon Name:</label><br>
-        <input type="text"
-               id="name"
-               name="name"
-               maxlength="50"
-               required>
+        <label for="stage">Evolution Stage</label>
+        <input type="text" id="stage" name="stage" maxlength="30">
 
         <br><br>
-
-        <label for="stage">Evolution Stage:</label><br>
-        <input type="text"
-               id="stage"
-               name="stage"
-               maxlength="30">
-
-        <br><br>
-
         <button type="submit">Add Pokémon</button>
-
     </form>
 
+</main>
 </body>
 </html>

@@ -1,52 +1,58 @@
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Pokemon Types</title>
-
-    <style>
-        table, th, td {
-            border: 1px solid black;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 8px;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pokémon Types</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-    <h1>Pokémon Types</h1>
+<header class="site-header">
+    <div class="container">
+        <h1>Pokémon Types</h1>
+        <nav class="site-nav">
+            <a href="{{ url_for('pokemon') }}">Pokémon</a>
+            <a href="{{ url_for('types') }}">Types</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
 
     {% if message %}
-        <p>{{ message }}</p>
+        <p class="message">{{ message }}</p>
     {% endif %}
 
-    <p>Click a type to see which Pokvmon have it!</p>
+    <p>Click a type to see which Pokémon have it.</p>
 
     <table>
-        <th>Type</th>
-        <th>Color</th>
-        <th>Number of Pokémon</th>
-
-        {% for t in types %}
-        <tr>
-            <td>
-                <a href="{{ url_for('type_pokemon', type_name=t.typeName) }}">
-                    {{ t.typeName}}
-                </a>
-            </td>
-            <td>{{ t.color or "N/A" }}</td>
-            <td>{{ t.pokemonCount }}</td>
-        </tr>
-    {% endfor %}
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Color</th>
+                <th>Number of Pokémon</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in types %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('type_pokemon', type_name=t.typeName) }}">
+                        {{ t.typeName }}
+                    </a>
+                </td>
+                <td>{{ t.color or "N/A" }}</td>
+                <td>{{ t.pokemonCount }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
 
-    <br>
+    <a class="back-link" href="{{ url_for('pokemon') }}">← Back to Pokémon Database</a>
 
-    <a href="{{ url_for('pokemon') }}">Back to Pokémon Database</a>
-
+</main>
 </body>
 </html>

@@ -3,55 +3,48 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Edit Pokémon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-    <h1>Edit Pokémon</h1>
+<header class="site-header">
+    <div class="container">
+        <h1>Edit Pokémon</h1>
+        <nav class="site-nav">
+            <a href="{{ url_for('pokemon') }}">Pokémon</a>
+            <a href="{{ url_for('types') }}">Types</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
 
     {% if message %}
-        <p style="color: red;">{{ message }}</p>
+        <p class="message error">{{ message }}</p>
     {% endif %}
 
     <form method="POST">
+        <label for="number">Pokédex Number</label>
+        <input type="number" id="number" name="number"
+               value="{{ pokemon.pokedexNumber }}" min="1" required>
 
-        <label for="number">Pokédex Number:</label><br>
-        <input type="number"
-               id="number"
-               name="number"
-               value="{{ pokemon.pokedexNumber }}"
-               min="1"
-               required>
+        <label for="name">Pokémon Name</label>
+        <input type="text" id="name" name="name"
+               value="{{ pokemon.name }}" maxlength="50" required>
 
-        <br><br>
-
-        <label for="name">Pokémon Name:</label><br>
-        <input type="text"
-               id="name"
-               name="name"
-               value="{{ pokemon.name }}"
-               maxlength="50"
-               required>
+        <label for="stage">Evolution Stage</label>
+        <input type="text" id="stage" name="stage"
+               value="{{ pokemon.evolutionStage or '' }}" maxlength="30">
 
         <br><br>
-
-        <label for="stage">Evolution Stage:</label><br>
-        <input type="text"
-               id="stage"
-               name="stage"
-               value="{{ pokemon.evolutionStage or '' }}"
-               maxlength="30">
-
-        <br><br>
-
         <button type="submit">Save Changes</button>
-
     </form>
 
-    <br>
+    <a class="back-link" href="{{ url_for('pokemon') }}">← Back to Pokémon Database</a>
 
-    <a href="{{ url_for('pokemon') }}">Back to Pokémon Database</a>
-
+</main>
 </body>
 </html>

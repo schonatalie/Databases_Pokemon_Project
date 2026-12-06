@@ -2,7 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for
 from database_client import connect_to_database
 import mysql.connector
 
-app = Flask(__name__, template_folder="webpage")
+app = Flask(__name__, template_folder="webpage", static_folder="webpage/static")
 
 
 def get_pokemon():
