@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -32,21 +33,41 @@
             <th>Pokédex Number</th>
             <th>Name</th>
             <th>Evolution Stage</th>
+            <th>Actions</th>
         </tr>
 
         {% for p in pokemon %}
         <tr>
             <td>{{ p.pokedexNumber }}</td>
+
             <td>
                 <a href="{{ url_for('pokemon_types', number=p.pokedexNumber) }}">
                     {{ p.name }}
                 </a>
             </td>
+
             <td>{{ p.evolutionStage or "N/A" }}</td>
+
+            <td>
+                <form method="POST"
+                      action="{{ url_for(
+                          'delete_pokemon_type_from_type',
+                          type_name=type.typeName,
+                          number=p.pokedexNumber
+                      ) }}"
+                      onsubmit="return confirm(
+                          'Remove this Pokemon from this type?'
+                      );">
+
+                    <button type="submit">Remove Pokémon</button>
+
+                </form>
+            </td>
         </tr>
+
         {% else %}
         <tr>
-            <td colspan="3">No Pokémon have this type yet.</td>
+            <td colspan="4">No Pokémon have this type yet.</td>
         </tr>
         {% endfor %}
 
@@ -59,14 +80,16 @@
     <form method="POST">
 
         <label for="pokedexNumber">Pokémon:</label><br>
-        
+
         <select id="pokedexNumber" name="pokedexNumber" required>
             <option value="">-- Choose a Pokémon --</option>
+
             {% for p in available %}
             <option value="{{ p.pokedexNumber }}">
                 #{{ p.pokedexNumber }} {{ p.name }}
             </option>
             {% endfor %}
+
         </select>
 
         <br><br>
@@ -74,6 +97,7 @@
         <button type="submit">Add to Type</button>
 
     </form>
+
     {% else %}
         <p>Every Pokémon already has this type.</p>
     {% endif %}

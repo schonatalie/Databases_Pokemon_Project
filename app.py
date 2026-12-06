@@ -296,6 +296,34 @@ def add_pokemon_type(dex, type_name):
         conn.close()
 
 
+def remove_pokemon_type(dex, type_name):
+    """Remove a type association without deleting either record."""
+
+    conn = connect_to_database()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("""
+            DELETE FROM PokemonType
+            WHERE pokedexNumber = %s AND typeName = %s
+        """, (dex, type_name))
+
+        if cursor.rowcount == 0:
+            conn.rollback()
+            return False, "This Pokemon does not have that type."
+
+        conn.commit()
+        return True, "Removed " + type_name + " from Pokemon #" + str(dex) + "."
+
+    except mysql.connector.Error as err:
+        conn.rollback()
+        return False, "Database error: " + str(err)
+
+    finally:
+        cursor.close()
+        conn.close()
+
+
 #SELECT: list every type & clicking type shows its Pokemon!
 @app.route("/types")
 def types():
@@ -411,6 +439,38 @@ def pokemon_types(number):
         available=available,
         message=message
     )
+
+    
+#DELETE: Remove a type from a Pokemon
+@app.route(
+    "/pokemon/<int:number>/types/<type_name>/delete",
+    methods=["POST"]
+)
+def delete_pokemon_type(number, type_name):
+
+    success, message = remove_pokemon_type(number, type_name)
+
+    return redirect(url_for(
+        "pokemon_types",
+        number=number,
+        message=message
+    ))
+
+
+#DELETE: Remove a Pokemon from a Type
+@app.route(
+    "/types/<type_name>/pokemon/<int:number>/delete",
+    methods=["POST"]
+)
+def delete_pokemon_type_from_type(type_name, number):
+
+    success, message = remove_pokemon_type(number, type_name)
+
+    return redirect(url_for(
+        "type_pokemon",
+        type_name=type_name,
+        message=message
+    ))
 
 
 if __name__ == "__main__":

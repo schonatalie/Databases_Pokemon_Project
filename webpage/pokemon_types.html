@@ -31,6 +31,7 @@
         <tr>
             <th>Type</th>
             <th>Color</th>
+            <th>Actions</th>
         </tr>
 
         {% for t in types %}
@@ -42,12 +43,27 @@
                 </a>
             </td>
             <td>{{ t.color or "N/A" }}</td>
+            <td>
+                <form method="POST"
+                    action="{{ url_for(
+                        'delete_pokemon_type',
+                        number=pokemon.pokedexNumber,
+                        type_name=t.typeName
+                    ) }}"
+                    onsubmit="return confirm(
+                        'Remove this type from this Pokemon?'
+                    );">
+
+                    <button type="submit">Remove Type</button>
+
+                </form>
+            </td>
         </tr>
 
         {% else %}
 
         <tr>
-            <td colspan="2">This Pokémon has no types yet.</td>
+            <td colspan="3">This Pokémon has no types yet.</td>
         </tr>
         {% endfor %}
 
